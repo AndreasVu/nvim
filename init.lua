@@ -71,7 +71,7 @@ require('lazy').setup({
   },
 
   -- Useful plugin to show you pending keybinds.
-  { 'folke/which-key.nvim',          opts = {} },
+  { 'folke/which-key.nvim',      opts = {} },
   {
     -- Adds git releated signs to the gutter, as well as utilities for managing changes
     'lewis6991/gitsigns.nvim',
@@ -103,7 +103,7 @@ require('lazy').setup({
       vim.cmd.colorscheme 'catppuccin'
     end,
   },
-  { 'xiyaowong/transparent.nvim'},
+  { 'xiyaowong/transparent.nvim' },
   {
     -- Set lualine as statusline
     'nvim-lualine/lualine.nvim',
@@ -170,6 +170,12 @@ require('lazy').setup({
       require('lsp_signature').setup()
     end
   },
+  {
+    "ThePrimeagen/harpoon",
+    dependencies = {
+      "nvim-lua/plenary.nvim",
+    }
+  }
 
   -- NOTE: Next Step on Your Neovim Journey: Add/Configure additional "plugins" for kickstart
   --       These are some example plugins that I've included in the kickstart repository.
@@ -245,6 +251,11 @@ vim.keymap.set('n', 'k', "v:count == 0 ? 'gk' : 'k'", { expr = true, silent = tr
 vim.keymap.set('n', 'j', "v:count == 0 ? 'gj' : 'j'", { expr = true, silent = true })
 
 vim.keymap.set('n', '<leader>gg', ':LazyGit<CR>', { desc = 'Open LazyGit' })
+vim.keymap.set('n', '<leader>ha', ':lua require("harpoon.mark").add_file()<CR>', { desc = 'Add harpoon mark' })
+vim.keymap.set('n', '<leader>ho', ':lua require("harpoon.ui").toggle_quick_menu()<CR>', { desc = 'Open quick menu' })
+vim.keymap.set('n', '<leader>hn', ':lua require("harpoon.ui").nav_next()<CR>', { desc = 'Next harpoon' })
+vim.keymap.set('n', '<leader>hp', ':lua require("harpoon.ui").nav_prev()<CR>', { desc = 'Previous harpoon' })
+
 -- [[ Highlight on yank ]]
 -- See `:help vim.highlight.on_yank()`
 local highlight_group = vim.api.nvim_create_augroup('YankHighlight', { clear = true })
