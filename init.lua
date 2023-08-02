@@ -175,6 +175,46 @@ require('lazy').setup({
     dependencies = {
       "nvim-lua/plenary.nvim",
     }
+  },
+  {
+    "fgheng/winbar.nvim",
+    config = function()
+      require("winbar").setup({
+        enabled = true,
+
+        show_file_path = true,
+        show_symbols = true,
+
+        colors = {
+          path = '', -- You can customize colors like #c946fd
+          file_name = '',
+          symbols = '',
+        },
+
+        icons = {
+          file_icon_default = '',
+          seperator = '>',
+          editor_state = '●',
+          lock_icon = '',
+        },
+
+        exclude_filetype = {
+          'help',
+          'startify',
+          'dashboard',
+          'packer',
+          'neogitstatus',
+          'NvimTree',
+          'Trouble',
+          'alpha',
+          'lir',
+          'Outline',
+          'spectre_panel',
+          'toggleterm',
+          'qf',
+        }
+      })
+    end
   }
 
   -- NOTE: Next Step on Your Neovim Journey: Add/Configure additional "plugins" for kickstart
@@ -375,7 +415,6 @@ vim.keymap.set('n', '[d', vim.diagnostic.goto_prev, { desc = 'Go to previous dia
 vim.keymap.set('n', ']d', vim.diagnostic.goto_next, { desc = 'Go to next diagnostic message' })
 vim.keymap.set('n', '<leader>e', vim.diagnostic.open_float, { desc = 'Open floating diagnostic message' })
 vim.keymap.set('n', '<leader>q', require('telescope.builtin').diagnostics, { desc = 'Open diagnostics list' })
-vim.keymap.set('n', 'K', vim.lsp.buf.signature_help, { desc = 'Show signature' })
 
 -- [[ Configure LSP ]]
 --  This function gets run when an LSP connects to a particular buffer.
