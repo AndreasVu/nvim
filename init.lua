@@ -71,7 +71,7 @@ require('lazy').setup({
   },
 
   -- Useful plugin to show you pending keybinds.
-  { 'folke/which-key.nvim',      opts = {} },
+  { 'folke/which-key.nvim',          opts = {} },
   {
     -- Adds git releated signs to the gutter, as well as utilities for managing changes
     'lewis6991/gitsigns.nvim',
@@ -103,7 +103,6 @@ require('lazy').setup({
       vim.cmd.colorscheme 'catppuccin'
     end,
   },
-  { 'xiyaowong/transparent.nvim' },
   {
     -- Set lualine as statusline
     'nvim-lualine/lualine.nvim',
@@ -176,6 +175,7 @@ require('lazy').setup({
       "nvim-lua/plenary.nvim",
     }
   },
+  { "mbbill/undotree" },
   {
     "fgheng/winbar.nvim",
     config = function()
@@ -291,10 +291,11 @@ vim.keymap.set('n', 'k', "v:count == 0 ? 'gk' : 'k'", { expr = true, silent = tr
 vim.keymap.set('n', 'j', "v:count == 0 ? 'gj' : 'j'", { expr = true, silent = true })
 
 vim.keymap.set('n', '<leader>gg', ':LazyGit<CR>', { desc = 'Open LazyGit' })
-vim.keymap.set('n', '<leader>ha', ':lua require("harpoon.mark").add_file()<CR>', { desc = 'Add harpoon mark' })
-vim.keymap.set('n', '<leader>ho', ':lua require("harpoon.ui").toggle_quick_menu()<CR>', { desc = 'Open quick menu' })
-vim.keymap.set('n', '<leader>hn', ':lua require("harpoon.ui").nav_next()<CR>', { desc = 'Next harpoon' })
-vim.keymap.set('n', '<leader>hp', ':lua require("harpoon.ui").nav_prev()<CR>', { desc = 'Previous harpoon' })
+vim.keymap.set('n', '<leader>ha', require("harpoon.mark").add_file, { desc = 'Add harpoon mark' })
+vim.keymap.set('n', '<leader>ho', require("harpoon.ui").toggle_quick_menu, { desc = 'Open quick menu' })
+vim.keymap.set('n', '<leader>hn', require("harpoon.ui").nav_next, { desc = 'Next harpoon' })
+vim.keymap.set('n', '<leader>hp', require("harpoon.ui").nav_prev, { desc = 'Previous harpoon' })
+vim.keymap.set('n', '<leader><F5>', vim.cmd.UndotreeToggle, { desc = 'Toggle undootree' })
 
 -- [[ Highlight on yank ]]
 -- See `:help vim.highlight.on_yank()`
@@ -438,11 +439,11 @@ local on_attach = function(_, bufnr)
 
   nmap('gd', require('telescope.builtin').lsp_definitions, '[G]oto [D]efinition')
   nmap('gr', require('telescope.builtin').lsp_references, '[G]oto [R]eferences')
-  nmap('gI', require('telescope.builtin').lsp_implementations '[G]oto [I]mplementation')
-  nmap('<leader>D', require('telescope.builtin').lsp_definitions 'Type [D]efinition')
+  nmap('gI', require('telescope.builtin').lsp_implementations, '[G]oto [I]mplementation')
+  nmap('<leader>D', require('telescope.builtin').lsp_definitions, 'Type [D]efinition')
   nmap('<leader>ds', require('telescope.builtin').lsp_document_symbols, '[D]ocument [S]ymbols')
   nmap('<leader>ws', require('telescope.builtin').lsp_dynamic_workspace_symbols, '[W]orkspace [S]ymbols')
-  nmap('<leader>ff', vim.lsp.buf.format(), '[f]ormat [f]ile')
+  nmap('<leader>ff', vim.lsp.buf.format, '[f]ormat [f]ile')
 
   -- See `:help K` for why this keymap
   nmap('K', vim.lsp.buf.hover, 'Hover Documentation')
@@ -467,7 +468,7 @@ local servers = {
   -- gopls = {},
   -- pyright = {},
   -- rust_analyzer = {},
-  -- tsserver = {},
+  tsserver = {},
 
   lua_ls = {
     Lua = {
