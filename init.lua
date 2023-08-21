@@ -232,7 +232,8 @@ require('lazy').setup({
   {
     "folke/trouble.nvim",
     dependencies = { "nvim-tree/nvim-web-devicons" },
-  }
+  },
+  { 'mfussenegger/nvim-dap' }
 }, {})
 
 -- [[ Setting options ]]
@@ -315,6 +316,13 @@ vim.keymap.set("n", "<leader>xd", function() require("trouble").open("document_d
 vim.keymap.set("n", "<leader>xq", function() require("trouble").open("quickfix") end, { desc = "[D]ocument diagnostics"} )
 vim.keymap.set("n", "<leader>xl", function() require("trouble").open("loclist") end,  { desc = "[l]ocal list"})
 vim.keymap.set("n", "gR", function() require("trouble").open("lsp_references") end, { desc = "[R]eferences"})
+
+-- Debugging
+vim.keymap.set("n", "<F5>", require("dap").continue, { desc = "Start/Continue debugging"})
+vim.keymap.set("n", "<F10>", require("dap").step_over, { desc = "Step over"})
+vim.keymap.set("n", "<F11>", require("dap").step_into, { desc = "Step into"})
+vim.keymap.set("n", "<F12>", require("dap").step_out, { desc = "step out"})
+vim.keymap.set("n", "<leader>db", require("dap").toggle_breakpoint, { desc = "Toggle breakpoint"})
 
 -- [[ Highlight on yank ]]
 -- See `:help vim.highlight.on_yank()`
@@ -535,6 +543,49 @@ mason_lspconfig.setup_handlers {
     }
   end,
 }
+
+local dap = require('dap')
+
+dap.adapters.coreclr = {
+  type = 'executable',
+  command = vim.env.HOME .. '/netcoredbg/netcoredbg.exe',
+  args = {'--interpreter=vscode'}
+}
+
+dap.configurations.cs = {
+  {
+    type = "coreclr",
+    name = "launch - netcoredbg",
+    request = "launch",
+    program = function()
+        return vim.fn.input('Path to dll', vim.fn.getcwd() .. '/src/Bestk.Web.Api/bin/Debug/net7.0/', 'file')
+    end,
+  },
+}
+
+local getDebugabbleProject = function()
+  local lspconfig = require('lspconfig')
+  local startpath = vim.fn.getcwd()
+  local root_solution_folder = lspconfig.util.root_pattern("*.sln")(startpath)
+            or lspconfig.util.root_pattern("*.csproj")(startpath)
+            or "";
+
+  if string.match(root_solution_folder, '.*\\.csproj') then
+    local all_lines = lines_from(root_solution_folder);
+    local all_projects = 
+
+  end
+end
+
+function lines_from(file)
+  if not file_exists(file) then return {} end
+  local lines = {}
+  for line in io.lines(file) do 
+    lines[#lines + 1] = line
+  end
+  return lines
+end
+
 
 -- [[ Configure nvim-cmp ]]
 -- See `:help cmp`
