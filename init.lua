@@ -99,6 +99,13 @@ require('lazy').setup({
     config = function()
       require('catppuccin').setup({
         flavour = "frappe",
+        highlight_overrides = {
+          all = function()
+            return {
+              LineNr = { fg = "#ffffff" }
+            }
+          end
+        }
       })
       vim.cmd.colorscheme 'catppuccin'
     end,
@@ -215,21 +222,17 @@ require('lazy').setup({
         }
       })
     end
+  },
+  {
+    "ggandor/leap.nvim",
+    dependencies = {
+      "tpope/vim-repeat",
+    }
+  },
+  {
+    "folke/trouble.nvim",
+    dependencies = { "nvim-tree/nvim-web-devicons" },
   }
-
-  -- NOTE: Next Step on Your Neovim Journey: Add/Configure additional "plugins" for kickstart
-  --       These are some example plugins that I've included in the kickstart repository.
-  --       Uncomment any of the lines below to enable them.
-  -- require 'kickstart.plugins.autoformat',
-  -- require 'kickstart.plugins.debug',
-
-  -- NOTE: The import below can automatically add your own plugins, configuration, etc from `lua/custom/plugins/*.lua`
-  --    You can use this folder to prevent any conflicts with this init.lua if you're interested in keeping
-  --    up-to-date with whatever is in the kickstart repo.
-  --    Uncomment the following line and add your plugins to `lua/custom/plugins/*.lua` to get going.
-  --
-  --    For additional information see: https://github.com/folke/lazy.nvim#-structuring-your-plugins
-  -- { import = 'custom.plugins' },
 }, {})
 
 -- [[ Setting options ]]
@@ -291,11 +294,27 @@ vim.keymap.set('n', 'k', "v:count == 0 ? 'gk' : 'k'", { expr = true, silent = tr
 vim.keymap.set('n', 'j', "v:count == 0 ? 'gj' : 'j'", { expr = true, silent = true })
 
 vim.keymap.set('n', '<leader>gg', ':LazyGit<CR>', { desc = 'Open LazyGit' })
+
+-- Harpoon
 vim.keymap.set('n', '<leader>ha', require("harpoon.mark").add_file, { desc = 'Add harpoon mark' })
 vim.keymap.set('n', '<leader>ho', require("harpoon.ui").toggle_quick_menu, { desc = 'Open quick menu' })
 vim.keymap.set('n', '<leader>hn', require("harpoon.ui").nav_next, { desc = 'Next harpoon' })
 vim.keymap.set('n', '<leader>hp', require("harpoon.ui").nav_prev, { desc = 'Previous harpoon' })
+
+-- Undootree
 vim.keymap.set('n', '<leader><F5>', vim.cmd.UndotreeToggle, { desc = 'Toggle undootree' })
+
+-- Leap
+vim.keymap.set({ 'n', 'v' }, '<leader>ls', '<Plug>(leap-forward-to)', { desc = 'Leap forward' })
+vim.keymap.set({ 'n', 'v' }, '<leader>lS', '<Plug>(leap-backward-to)', { desc = 'Leap backwards' })
+
+-- Trouble keymaps
+vim.keymap.set("n", "<leader>xx", require("trouble").open, { desc = "Open diagnostics"} )
+vim.keymap.set("n", "<leader>xw", function() require("trouble").open("workspace_diagnostics") end, { desc = "[W]orkspace diagnostics"})
+vim.keymap.set("n", "<leader>xd", function() require("trouble").open("document_diagnostics") end, { desc = "[D]ocument diagnostics"} )
+vim.keymap.set("n", "<leader>xq", function() require("trouble").open("quickfix") end, { desc = "[D]ocument diagnostics"} )
+vim.keymap.set("n", "<leader>xl", function() require("trouble").open("loclist") end,  { desc = "[l]ocal list"})
+vim.keymap.set("n", "gR", function() require("trouble").open("lsp_references") end, { desc = "[R]eferences"})
 
 -- [[ Highlight on yank ]]
 -- See `:help vim.highlight.on_yank()`
@@ -316,7 +335,11 @@ require('telescope').setup {
       i = {
         ['<C-u>'] = false,
         ['<C-d>'] = false,
+        ["<c-t>"] = require('trouble').open_with_trouble
       },
+      n = {
+        ["<c-t>"] = require('trouble').open_with_trouble
+      }
     },
   },
 }
