@@ -111,6 +111,16 @@ require('lazy').setup({
     end,
   },
   {
+    "rose-pine/neovim",
+    name = "rose-pine",
+    priority = 1000,
+    config = function()
+      require('rose-pine').setup({
+        variant = "dawn"
+      })
+    end
+  },
+  {
     -- Set lualine as statusline
     'nvim-lualine/lualine.nvim',
     -- See `:help lualine.txt`
@@ -233,7 +243,23 @@ require('lazy').setup({
     "folke/trouble.nvim",
     dependencies = { "nvim-tree/nvim-web-devicons" },
   },
-  { 'mfussenegger/nvim-dap' }
+  { 'mfussenegger/nvim-dap' },
+  {
+    "rcarriga/nvim-dap-ui",
+    dependencies = { "mfussenegger/nvim-dap" }
+  },
+  {
+    "davidgranstrom/nvim-markdown-preview"
+  },
+  {
+    'stevearc/oil.nvim',
+    opts = {},
+    -- Optional dependencies
+    dependencies = { "nvim-tree/nvim-web-devicons" },
+  },
+  {
+    'natecraddock/workspaces.nvim'
+  }
 }, {})
 
 -- [[ Setting options ]]
@@ -310,19 +336,24 @@ vim.keymap.set({ 'n', 'v' }, '<leader>ls', '<Plug>(leap-forward-to)', { desc = '
 vim.keymap.set({ 'n', 'v' }, '<leader>lS', '<Plug>(leap-backward-to)', { desc = 'Leap backwards' })
 
 -- Trouble keymaps
-vim.keymap.set("n", "<leader>xx", require("trouble").open, { desc = "Open diagnostics"} )
-vim.keymap.set("n", "<leader>xw", function() require("trouble").open("workspace_diagnostics") end, { desc = "[W]orkspace diagnostics"})
-vim.keymap.set("n", "<leader>xd", function() require("trouble").open("document_diagnostics") end, { desc = "[D]ocument diagnostics"} )
-vim.keymap.set("n", "<leader>xq", function() require("trouble").open("quickfix") end, { desc = "[D]ocument diagnostics"} )
-vim.keymap.set("n", "<leader>xl", function() require("trouble").open("loclist") end,  { desc = "[l]ocal list"})
-vim.keymap.set("n", "gR", function() require("trouble").open("lsp_references") end, { desc = "[R]eferences"})
+vim.keymap.set("n", "<leader>xx", require("trouble").open, { desc = "Open diagnostics" })
+vim.keymap.set("n", "<leader>xw", function() require("trouble").open("workspace_diagnostics") end,
+  { desc = "[W]orkspace diagnostics" })
+vim.keymap.set("n", "<leader>xd", function() require("trouble").open("document_diagnostics") end,
+  { desc = "[D]ocument diagnostics" })
+vim.keymap.set("n", "<leader>xq", function() require("trouble").open("quickfix") end, { desc = "[D]ocument diagnostics" })
+vim.keymap.set("n", "<leader>xl", function() require("trouble").open("loclist") end, { desc = "[l]ocal list" })
+vim.keymap.set("n", "gR", function() require("trouble").open("lsp_references") end, { desc = "[R]eferences" })
 
 -- Debugging
-vim.keymap.set("n", "<F5>", require("dap").continue, { desc = "Start/Continue debugging"})
-vim.keymap.set("n", "<F10>", require("dap").step_over, { desc = "Step over"})
-vim.keymap.set("n", "<F11>", require("dap").step_into, { desc = "Step into"})
-vim.keymap.set("n", "<F12>", require("dap").step_out, { desc = "step out"})
-vim.keymap.set("n", "<leader>db", require("dap").toggle_breakpoint, { desc = "Toggle breakpoint"})
+vim.keymap.set("n", "<F5>", require("dap").continue, { desc = "Start/Continue debugging" })
+vim.keymap.set("n", "<F10>", require("dap").step_over, { desc = "Step over" })
+vim.keymap.set("n", "<F11>", require("dap").step_into, { desc = "Step into" })
+vim.keymap.set("n", "<F12>", require("dap").step_out, { desc = "step out" })
+vim.keymap.set("n", "<leader>db", require("dap").toggle_breakpoint, { desc = "Toggle breakpoint" })
+vim.keymap.set("n", "<leader>dB", function() require("dap").toggle_breakpoint(vim.fn.input('Breakpoint condition: ')) end,
+  { desc = "Toggle breakpoint" })
+vim.keymap.set("n", "<leader>dr", require("dap").run_last, { desc = "Run last" })
 
 -- [[ Highlight on yank ]]
 -- See `:help vim.highlight.on_yank()`
@@ -334,6 +365,8 @@ vim.api.nvim_create_autocmd('TextYankPost', {
   group = highlight_group,
   pattern = '*',
 })
+
+require('workspaces').setup()
 
 -- [[ Configure Telescope ]]
 -- See `:help telescope` and `:help telescope.setup()`
@@ -351,9 +384,10 @@ require('telescope').setup {
     },
   },
 }
-
+require('telescope').load_extension('workspaces')
 -- Enable telescope fzf native, if installed
 pcall(require('telescope').load_extension, 'fzf')
+require('oil').setup()
 
 -- See `:help telescope.builtin`
 vim.keymap.set('n', '<leader>?', require('telescope.builtin').oldfiles, { desc = '[?] Find recently opened files' })
@@ -361,6 +395,7 @@ vim.keymap.set('n', '<leader>ff', vim.lsp.buf.format, { desc = '[f]ormat [f]ile'
 vim.keymap.set('n', '<leader>fb', require('telescope.builtin').buffers, { desc = '[F]ind existing [b]uffers' })
 vim.keymap.set('n', '<leader>bn', ':bnext<CR>', { desc = 'Next buffer' })
 vim.keymap.set('n', '<leader>bp', ':bprev<CR>', { desc = 'Previous buffer' })
+vim.keymap.set("n", "-", "<CMD>Oil<CR>", { desc = "Open parent directory" })
 vim.keymap.set('n', '<leader>/', function()
   -- You can pass additional configuration to telescope to change theme, layout, etc.
   require('telescope.builtin').current_buffer_fuzzy_find(require('telescope.themes').get_dropdown {
@@ -375,6 +410,7 @@ vim.keymap.set('n', '<leader>sh', require('telescope.builtin').help_tags, { desc
 vim.keymap.set('n', '<leader>sw', require('telescope.builtin').grep_string, { desc = '[S]earch current [W]ord' })
 vim.keymap.set('n', '<leader>sg', require('telescope.builtin').live_grep, { desc = '[S]earch by [G]rep' })
 vim.keymap.set('n', '<leader>sd', require('telescope.builtin').diagnostics, { desc = '[S]earch [D]iagnostics' })
+vim.keymap.set('n', '<leader>ss', require('telescope.builtin').lsp_workspace_symbols, { desc = '[S]earch [S]ymbols' })
 
 -- [[ Configure Treesitter ]]
 -- See `:help nvim-treesitter`
@@ -533,9 +569,9 @@ mason_lspconfig.setup_handlers {
       root_dir = function(startpath)
         if server_name == "csharp_ls" then
           return lspconfig.util.root_pattern("*.sln")(startpath)
-            or lspconfig.util.root_pattern("*.csproj")(startpath)
-            or lspconfig.util.root_pattern("*.fsproj")(startpath)
-            or lspconfig.util.root_pattern(".git")(startpath)
+              or lspconfig.util.root_pattern("*.csproj")(startpath)
+              or lspconfig.util.root_pattern("*.fsproj")(startpath)
+              or lspconfig.util.root_pattern(".git")(startpath)
         end
 
         return nil;
@@ -544,12 +580,104 @@ mason_lspconfig.setup_handlers {
   end,
 }
 
-local dap = require('dap')
+local dap, dapui = require("dap"), require("dapui")
+
+dapui.setup({
+  icons = { expanded = "▾", collapsed = "▸", current_frame = "▸" },
+  mappings = {
+    -- Use a table to apply multiple mappings
+    expand = { "<CR>", "<2-LeftMouse>" },
+    open = "o",
+    remove = "d",
+    edit = "e",
+    repl = "r",
+    toggle = "t",
+  },
+  -- Use this to override mappings for specific elements
+  element_mappings = {
+    -- Example:
+    -- stacks = {
+    --   open = "<CR>",
+    --   expand = "o",
+    -- }
+  },
+  -- Expand lines larger than the window
+  -- Requires >= 0.7
+  expand_lines = vim.fn.has("nvim-0.7") == 1,
+  -- Layouts define sections of the screen to place windows.
+  -- The position can be "left", "right", "top" or "bottom".
+  -- The size specifies the height/width depending on position. It can be an Int
+  -- or a Float. Integer specifies height/width directly (i.e. 20 lines/columns) while
+  -- Float value specifies percentage (i.e. 0.3 - 30% of available lines/columns)
+  -- Elements are the elements shown in the layout (in order).
+  -- Layouts are opened in order so that earlier layouts take priority in window sizing.
+  layouts = {
+    {
+      elements = {
+        -- Elements can be strings or table with id and size keys.
+        { id = "scopes", size = 0.25 },
+        "breakpoints",
+        "stacks",
+        "watches",
+      },
+      size = 40, -- 40 columns
+      position = "left",
+    },
+    {
+      elements = {
+        "repl",
+        "console",
+      },
+      size = 0.25, -- 25% of total lines
+      position = "bottom",
+    },
+  },
+  controls = {
+    -- Requires Neovim nightly (or 0.8 when released)
+    enabled = true,
+    -- Display controls in this element
+    element = "repl",
+    icons = {
+      pause = "",
+      play = "",
+      step_into = "",
+      step_over = "",
+      step_out = "",
+      step_back = "",
+      run_last = "↻",
+      terminate = "□",
+    },
+  },
+  floating = {
+    max_height = nil,  -- These can be integers or a float between 0 and 1.
+    max_width = nil,   -- Floats will be treated as percentage of your screen.
+    border = "single", -- Border style. Can be "single", "double" or "rounded"
+    mappings = {
+      close = { "q", "<Esc>" },
+    },
+  },
+  windows = { indent = 1 },
+  render = {
+    max_type_length = nil, -- Can be integer or nil.
+    max_value_lines = 100, -- Can be integer or nil.
+  }
+})
+
+
+dap.listeners.after.event_initialized["dapui_config"] = function()
+  dapui.open()
+end
+dap.listeners.before.event_terminated["dapui_config"] = function()
+  dapui.close()
+end
+dap.listeners.before.event_exited["dapui_config"] = function()
+  dapui.close()
+end
 
 dap.adapters.coreclr = {
   type = 'executable',
-  command = vim.env.HOME .. '/netcoredbg/netcoredbg.exe',
-  args = {'--interpreter=vscode'}
+  command = vim.fn.stdpath('data') .. '/mason/packages/netcoredbg/netcoredbg/netcoredbg.exe',
+  args = { '--interpreter=vscode' }
 }
 
 dap.configurations.cs = {
@@ -558,34 +686,10 @@ dap.configurations.cs = {
     name = "launch - netcoredbg",
     request = "launch",
     program = function()
-        return vim.fn.input('Path to dll', vim.fn.getcwd() .. '/src/Bestk.Web.Api/bin/Debug/net7.0/', 'file')
+      return vim.fn.input('Path to dll', vim.fn.getcwd() .. '/src/Bestk.Web.Api/bin/Debug/net7.0/', 'file')
     end,
   },
 }
-
-local getDebugabbleProject = function()
-  local lspconfig = require('lspconfig')
-  local startpath = vim.fn.getcwd()
-  local root_solution_folder = lspconfig.util.root_pattern("*.sln")(startpath)
-            or lspconfig.util.root_pattern("*.csproj")(startpath)
-            or "";
-
-  if string.match(root_solution_folder, '.*\\.csproj') then
-    local all_lines = lines_from(root_solution_folder);
-    local all_projects = 
-
-  end
-end
-
-function lines_from(file)
-  if not file_exists(file) then return {} end
-  local lines = {}
-  for line in io.lines(file) do 
-    lines[#lines + 1] = line
-  end
-  return lines
-end
-
 
 -- [[ Configure nvim-cmp ]]
 -- See `:help cmp`
