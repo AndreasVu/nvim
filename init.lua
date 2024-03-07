@@ -139,10 +139,8 @@ require('lazy').setup({
     'lukas-reineke/indent-blankline.nvim',
     -- Enable `lukas-reineke/indent-blankline.nvim`
     -- See `:help indent_blankline.txt`
-    opts = {
-      char = '┊',
-      how_trailing_blankline_indent = false,
-    },
+    opts = {},
+    main = 'ibl'
   },
 
   -- "gc" to comment visual regions/lines
@@ -259,6 +257,10 @@ require('lazy').setup({
   },
   {
     'natecraddock/workspaces.nvim'
+  },
+  {
+    'nvim-tree/nvim-tree.lua',
+    opts = {}
   }
 }, {})
 
@@ -331,6 +333,9 @@ vim.keymap.set('n', '<leader>hp', require("harpoon.ui").nav_prev, { desc = 'Prev
 -- Undootree
 vim.keymap.set('n', '<leader><F5>', vim.cmd.UndotreeToggle, { desc = 'Toggle undootree' })
 
+-- nvimtree
+vim.keymap.set('n', '<leader><F6>', vim.cmd.NvimTreeToggle, { desc = 'Toggle filetree' })
+
 -- Leap
 vim.keymap.set({ 'n', 'v' }, '<leader>ls', '<Plug>(leap-forward-to)', { desc = 'Leap forward' })
 vim.keymap.set({ 'n', 'v' }, '<leader>lS', '<Plug>(leap-backward-to)', { desc = 'Leap backwards' })
@@ -366,6 +371,7 @@ vim.api.nvim_create_autocmd('TextYankPost', {
   pattern = '*',
 })
 
+require("ibl").setup()
 require('workspaces').setup()
 
 -- [[ Configure Telescope ]]
