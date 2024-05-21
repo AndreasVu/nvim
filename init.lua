@@ -251,7 +251,11 @@ require('lazy').setup({
   },
   {
     'stevearc/oil.nvim',
-    opts = {},
+    opts = {
+      view_options = {
+        show_hidden = true
+      }
+    },
     -- Optional dependencies
     dependencies = { "nvim-tree/nvim-web-devicons" },
   },
@@ -393,7 +397,6 @@ require('telescope').setup {
 require('telescope').load_extension('workspaces')
 -- Enable telescope fzf native, if installed
 pcall(require('telescope').load_extension, 'fzf')
-require('oil').setup()
 
 -- See `:help telescope.builtin`
 vim.keymap.set('n', '<leader>?', require('telescope.builtin').oldfiles, { desc = '[?] Find recently opened files' })
