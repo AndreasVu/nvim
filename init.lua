@@ -75,6 +75,11 @@ do
   --  Schedule the setting after `UiEnter` because it can increase startup-time.
   --  Remove this option if you want your OS clipboard to remain independent.
   --  See `:help 'clipboard'`
+  --  Over SSH (e.g. connecting from Ghostty to this box), use OSC52 so the
+  --  copy goes straight to the client terminal's clipboard, no reverse
+  --  tunnel needed. Locally, leave g:clipboard unset so nvim auto-detects
+  --  a normal provider (xclip/wl-copy/pbcopy).
+  if vim.env.SSH_TTY or vim.env.SSH_CONNECTION then vim.g.clipboard = 'osc52' end
   vim.schedule(function() vim.o.clipboard = 'unnamedplus' end)
 
   -- Enable break indent
